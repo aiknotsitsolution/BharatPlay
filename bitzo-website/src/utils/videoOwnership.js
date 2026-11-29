@@ -1,6 +1,6 @@
-export const isShortOwnedByUser = (short, userId) => {
+export const isVideoOwnedByUser = (video, userId) => {
   if (!userId) return false;
-  const raw = short?.raw || short || {};
+  const raw = video?.raw || video || {};
   const owner = raw.uploadedBy || raw.creator;
   const ownerId =
     typeof owner === "string" ? owner : owner?._id || owner?.id || null;

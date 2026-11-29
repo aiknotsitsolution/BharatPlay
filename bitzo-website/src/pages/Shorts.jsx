@@ -22,7 +22,7 @@ import ActionRail from "../components/shorts/ActionRail";
 import BottomInfo, { ShortDetails } from "../components/shorts/BottomInfo";
 import CommentsSheet from "../components/shorts/CommentsSheet";
 import SwipeHint from "../components/shorts/SwipeHint";
-import { isShortOwnedByUser } from "../components/shorts/shortOwnership";
+import { isVideoOwnedByUser } from "../utils/videoOwnership";
 import { API_ORIGIN as BACKEND_URL } from "../config/api";
 
 const API_BASE = `${BACKEND_URL}/api/uservideo`;
@@ -1048,7 +1048,7 @@ export default function Shorts() {
                     const active = index === currentIndex;
                     const inWindow = index >= renderStart && index <= renderEnd;
                     const channelId = getChannelId(short);
-                    const isOwnShort = isShortOwnedByUser(short, commenter.id);
+                    const isOwnShort = isVideoOwnedByUser(short, commenter.id);
                     return (
                       <div
                         key={short.id}

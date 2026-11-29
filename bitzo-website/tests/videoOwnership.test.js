@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { isShortOwnedByUser } from "../src/components/shorts/shortOwnership";
+import { isVideoOwnedByUser } from "../src/utils/videoOwnership";
 
-describe("Shorts ownership", () => {
+describe("video ownership", () => {
   it("recognizes an owned short with a populated uploader", () => {
     expect(
-      isShortOwnedByUser(
+      isVideoOwnedByUser(
         { raw: { uploadedBy: { _id: "user-1" } } },
+        "user-1",
+      ),
+    ).toBe(true);
+  });
+
+  it("recognizes an owned full video with a populated uploader", () => {
+    expect(
+      isVideoOwnedByUser(
+        { uploadedBy: { _id: "user-1" } },
         "user-1",
       ),
     ).toBe(true);
@@ -13,7 +22,7 @@ describe("Shorts ownership", () => {
 
   it("falls back to the creator when no uploader is present", () => {
     expect(
-      isShortOwnedByUser(
+      isVideoOwnedByUser(
         { raw: { creator: { id: "user-1" } } },
         "user-1",
       ),
@@ -23,13 +32,13 @@ describe("Shorts ownership", () => {
   it("does not treat another user's short or a signed-out view as owned", () => {
     const short = { raw: { uploadedBy: "user-2" } };
 
-    expect(isShortOwnedByUser(short, "user-1")).toBe(false);
-    expect(isShortOwnedByUser(short, null)).toBe(false);
+    expect(isVideoOwnedByUser(short, "user-1")).toBe(false);
+    expect(isVideoOwnedByUser(short, null)).toBe(false);
   });
 
   it("uses the uploader as the owner when both ownership fields exist", () => {
     expect(
-      isShortOwnedByUser(
+      isVideoOwnedByUser(
         { raw: { uploadedBy: "user-2", creator: "user-1" } },
         "user-1",
       ),

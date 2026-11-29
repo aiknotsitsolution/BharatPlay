@@ -27,6 +27,7 @@ import {
 import { formatTimeAgo } from "../../utils/timeAgo";
 import { API_ORIGIN as BACKEND_URL } from "../../config/api";
 import { promptLogin } from "../../utils/loginPrompt";
+import { isVideoOwnedByUser } from "../../utils/videoOwnership";
 import {
   fetchRelatedVideos,
   fetchVideoPage,
@@ -153,6 +154,7 @@ function getCurrentUser(profileUser) {
     id:
       profileUser?._id ||
       profileUser?.id ||
+      profileUser?.userId ||
       local?._id ||
       local?.id ||
       local?.userId ||
@@ -1154,6 +1156,9 @@ export default function YouTubeLikeVideoPage() {
     "https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=100&h=100&fit=crop";
   const channelId = channelObj?._id || channelObj?.id;
   const isVerified = Boolean(channelObj?.isVerified || channelObj?.verified);
+  const isOwnVideo =
+    isVideoOwnedByUser(videoDetails, currentUser?.id) ||
+    isVideoOwnedByUser(videoData, currentUser?.id);
   const videoCreatedAt = videoDetails?.createdAt;
   const commentInitial = currentUser?.name
     ? currentUser.name.trim().charAt(0).toUpperCase()
@@ -1268,24 +1273,25 @@ export default function YouTubeLikeVideoPage() {
                 </div>
               </div>
 
-              {/* Subscribe */}
-              <button
-                type="button"
-                onClick={handleSubscribe}
-                disabled={subscribeLoading}
-                title={
-                  isSubscribed
-                    ? "Unsubscribe from this channel"
-                    : "Subscribe to this channel"
-                }
-                className={`h-11 w-full md:w-auto px-5 rounded-full font-semibold flex items-center justify-center gap-2 transition-colors ${
-                  isSubscribed
-                    ? "bg-white/15 text-white hover:bg-white/20"
-                    : "bg-white text-black hover:bg-gray-200"
-                }`}
-              >
-                {isSubscribed ? "Unsubscribe" : "Subscribe"}
-              </button>
+              {!isOwnVideo && (
+                <button
+                  type="button"
+                  onClick={handleSubscribe}
+                  disabled={subscribeLoading}
+                  title={
+                    isSubscribed
+                      ? "Unsubscribe from this channel"
+                      : "Subscribe to this channel"
+                  }
+                  className={`h-11 w-full md:w-auto px-5 rounded-full font-semibold flex items-center justify-center gap-2 transition-colors ${
+                    isSubscribed
+                      ? "bg-white/15 text-white hover:bg-white/20"
+                      : "bg-white text-black hover:bg-gray-200"
+                  }`}
+                >
+                  {isSubscribed ? "Unsubscribe" : "Subscribe"}
+                </button>
+              )}
             </div>
 
             <div className="my-4 h-px bg-white/10 md:my-5" />
