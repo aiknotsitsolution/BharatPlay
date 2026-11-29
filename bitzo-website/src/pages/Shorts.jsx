@@ -10,7 +10,6 @@ import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchProfileData } from "../features/profile/profileSlice";
 import {
-  fetchHomeVideos,
   fetchShortsFeed,
   fetchNextHomeSection,
 } from "../features/videos/videosSlice";
@@ -23,6 +22,7 @@ import ActionRail from "../components/shorts/ActionRail";
 import BottomInfo, { ShortDetails } from "../components/shorts/BottomInfo";
 import CommentsSheet from "../components/shorts/CommentsSheet";
 import SwipeHint from "../components/shorts/SwipeHint";
+import { isShortOwnedByUser } from "../components/shorts/shortOwnership";
 import { API_ORIGIN as BACKEND_URL } from "../config/api";
 
 const API_BASE = `${BACKEND_URL}/api/uservideo`;
@@ -54,6 +54,14 @@ function resolveCommenter(profileUser) {
     local?.image ||
     "";
   return {
+    id:
+      profileUser?._id ||
+      profileUser?.id ||
+      profileUser?.userId ||
+      local?._id ||
+      local?.id ||
+      local?.userId ||
+      null,
     name: profileUser?.name || localName,
     avatar: profileUser?.avatar || localAvatar,
   };
@@ -260,9 +268,6 @@ export default function Shorts() {
           ? data.subscribed
           : nextSubscribed;
       setSubscribed((prev) => ({ ...prev, [channelId]: isSubscribed }));
-      dispatch(
-        fetchHomeVideos({ category: selectedCategory, page: 1, limit: 5 }),
-      );
       toast.success(
         data.message || (isSubscribed ? "Subscribed" : "Unsubscribed"),
       );
@@ -1042,6 +1047,8 @@ export default function Shorts() {
                   shorts.map((short, index) => {
                     const active = index === currentIndex;
                     const inWindow = index >= renderStart && index <= renderEnd;
+                    const channelId = getChannelId(short);
+                    const isOwnShort = isShortOwnedByUser(short, commenter.id);
                     return (
                       <div
                         key={short.id}
@@ -1087,11 +1094,11 @@ export default function Shorts() {
   formattedViews={formatViews(short.views)}
   detailsOpen={detailsOpen}
   onOpenDetails={() => setDetailsOpen(true)}
-  channelId={getChannelId(short)}
-  isSubscribed={Boolean(subscribed[getChannelId(short)])}
-  subscribePending={Boolean(pendingSubscribe[getChannelId(short)])}
+  channelId={channelId}
+  isSubscribed={Boolean(subscribed[channelId])}
+  subscribePending={Boolean(pendingSubscribe[channelId])}
   onSubscribe={
-    getChannelId(short)
+    channelId && !isOwnShort
       ? () => handleSubscribe(short)
       : undefined
   }
