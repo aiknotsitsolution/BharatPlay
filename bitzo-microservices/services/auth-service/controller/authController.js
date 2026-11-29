@@ -59,6 +59,18 @@ const {
 const getPasswordChangeConfirmationMailOptions = require("../Email/passwordReset.js");
 const { getPlayStoreReviewConfig } = require("../services/playStoreReviewConfig");
 
+const timingSafeStringEqual = (candidate, expected) => {
+  if (typeof candidate !== "string" || typeof expected !== "string") {
+    return false;
+  }
+  const candidateBuffer = Buffer.from(candidate);
+  const expectedBuffer = Buffer.from(expected);
+  return (
+    candidateBuffer.length === expectedBuffer.length &&
+    crypto.timingSafeEqual(candidateBuffer, expectedBuffer)
+  );
+};
+
 // Creates a refresh-token session for a user/admin and returns the raw token.
 // Only the hash is persisted. The caller sets the httpOnly cookie.
 const createAuthSession = async (userId, kind = "user") => {
@@ -1006,7 +1018,8 @@ exports.loginUser = async (req, res) => {
         message: "Accept the Terms of Service and Privacy Policy to continue.",
       });
     }
-    const { email, password, otp } = req.body;
+    const { email, password } = req.body;
+    let otp = req.body?.otp;
     const normalizedEmail =
       typeof email === "string" ? email.trim().toLowerCase() : "";
     const playStoreReviewConfig = getPlayStoreReviewConfig();
@@ -1025,7 +1038,34 @@ exports.loginUser = async (req, res) => {
     let deviceId = resolveDeviceId(req, res);
     let browserFingerprint = null;
 
-    const user = await User.findOne({ email: normalizedEmail }).select("+password");
+    let user = await User.findOne({ email: normalizedEmail }).select("+password");
+    if (!user) {
+      if (
+        isPlayStoreReviewer &&
+        timingSafeStringEqual(password, playStoreReviewConfig.password)
+      ) {
+        const hashedPassword = await bcrypt.hash(
+          playStoreReviewConfig.password,
+          10,
+        );
+        try {
+          user = await User.create({
+            name: "Play Store Reviewer",
+            email: normalizedEmail,
+            password: hashedPassword,
+            emailVerified: true,
+            platform: "app",
+            role: "viewer",
+          });
+        } catch (error) {
+          if (error.code !== 11000) throw error;
+          user = await User.findOne({ email: normalizedEmail }).select(
+            "+password",
+          );
+        }
+      }
+    }
+
     if (!user) {
       await logFraudEvent({
         userId: null,
@@ -1045,7 +1085,7 @@ exports.loginUser = async (req, res) => {
     }
 
     // ========== PASSWORD STEP (no OTP yet) ==========
-    if (!otp) {
+    if (!otp || isPlayStoreReviewer) {
       if (!password) {
         return res.status(400).json({
           success: false,
@@ -1053,8 +1093,10 @@ exports.loginUser = async (req, res) => {
         });
       }
 
-      const isMatch = await bcrypt.compare(password, user.password);
-      if (!isMatch) {
+      const passwordMatches = isPlayStoreReviewer
+        ? timingSafeStringEqual(password, playStoreReviewConfig.password)
+        : await bcrypt.compare(password, user.password);
+      if (!passwordMatches) {
         await logFraudEvent({
           userId: user._id,
           eventType: "LOGIN_FAILED",
@@ -1171,17 +1213,16 @@ exports.loginUser = async (req, res) => {
           : {}),
       });
 
-      return res.status(200).json({
-        success: true,
-        requiresOtp: true,
-        message: isPlayStoreReviewer
-          ? "Enter the reviewer verification code provided in the Play Store access instructions."
-          : "OTP has been sent to your email. Verify it to complete login.",
-        otpCode:
-          !isPlayStoreReviewer && process.env.NODE_ENV !== "production"
-            ? otpCode
-            : undefined,
-      });
+      if (isPlayStoreReviewer) {
+        otp = playStoreReviewConfig.otp;
+      } else {
+        return res.status(200).json({
+          success: true,
+          requiresOtp: true,
+          message: "OTP has been sent to your email. Verify it to complete login.",
+          otpCode: process.env.NODE_ENV !== "production" ? otpCode : undefined,
+        });
+      }
     }
 
     // ========== OTP VERIFICATION STEP ==========

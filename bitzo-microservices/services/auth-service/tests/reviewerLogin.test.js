@@ -1,4 +1,5 @@
 jest.mock("../models/usermodel", () => ({
+  create: jest.fn(),
   find: jest.fn(),
   findOne: jest.fn(),
   updateOne: jest.fn(),
@@ -88,6 +89,7 @@ const RefreshToken = require("../models/RefreshToken");
 const { loginUser } = require("../controller/authController");
 
 const REVIEW_EMAIL = "testingvidbuxapp@gmail.com";
+const REVIEW_PASSWORD = "correct-password";
 const REVIEW_OTP = "123456";
 const makeResponse = () => {
   const response = {
@@ -121,6 +123,7 @@ describe("Play Store reviewer login", () => {
     [
       "PLAY_STORE_REVIEW_MODE",
       "PLAY_STORE_REVIEW_EMAIL",
+      "PLAY_STORE_PASSWORD",
       "PLAY_STORE_REVIEW_OTP",
     ].forEach((key) => {
       originalReviewEnv[key] = process.env[key];
@@ -131,6 +134,7 @@ describe("Play Store reviewer login", () => {
     jest.clearAllMocks();
     process.env.PLAY_STORE_REVIEW_MODE = "true";
     process.env.PLAY_STORE_REVIEW_EMAIL = REVIEW_EMAIL;
+    process.env.PLAY_STORE_PASSWORD = REVIEW_PASSWORD;
     process.env.PLAY_STORE_REVIEW_OTP = REVIEW_OTP;
 
     user = {
@@ -145,6 +149,7 @@ describe("Play Store reviewer login", () => {
     User.findOne.mockReturnValue({
       select: jest.fn().mockResolvedValue(user),
     });
+    User.create.mockResolvedValue(user);
     User.find.mockReturnValue({
       select: jest.fn().mockReturnValue({
         lean: jest.fn().mockResolvedValue([]),
@@ -176,7 +181,7 @@ describe("Play Store reviewer login", () => {
     });
   });
 
-  test("bypasses location blocking only for the reviewer and accepts the configured OTP", async () => {
+  test("logs the reviewer in with configured credentials without exposing or requesting an OTP", async () => {
     detectVPN.mockResolvedValue({ isVPN: true, isProxy: true });
     DeviceFingerprint.findOne
       .mockResolvedValueOnce(null)
@@ -187,21 +192,19 @@ describe("Play Store reviewer login", () => {
         pendingOtpFingerprint: "review-browser-fingerprint",
         otpExpiresAt: new Date(Date.now() + 60_000),
       });
-    const passwordResponse = makeResponse();
-
-    await loginUser(makeRequest(REVIEW_EMAIL), passwordResponse);
+    const response = makeResponse();
+    await loginUser(makeRequest(REVIEW_EMAIL), response);
 
     expect(detectVPN).not.toHaveBeenCalled();
-    expect(passwordResponse.status).toHaveBeenCalledWith(200);
-    expect(passwordResponse.json).toHaveBeenCalledWith(
+    expect(response.status).toHaveBeenCalledWith(200);
+    expect(response.json).toHaveBeenCalledWith(
       expect.objectContaining({
         success: true,
-        requiresOtp: true,
-        message:
-          "Enter the reviewer verification code provided in the Play Store access instructions.",
+        message: "Login successful",
       }),
     );
-    expect(passwordResponse.json.mock.calls[0][0].otpCode).toBeUndefined();
+    expect(response.json.mock.calls[0][0].requiresOtp).toBeUndefined();
+    expect(response.json.mock.calls[0][0].otpCode).toBeUndefined();
     expect(DeviceFingerprint.findOneAndUpdate.mock.calls[0][1].$set).toEqual(
       expect.objectContaining({
         pendingOtp: REVIEW_OTP,
@@ -209,19 +212,81 @@ describe("Play Store reviewer login", () => {
         pendingOtpEmail: REVIEW_EMAIL,
       }),
     );
-    expect(transporter.sendMail).not.toHaveBeenCalled();
+    expect(transporter.sendMail).toHaveBeenCalledTimes(1);
+    expect(RefreshToken.create).toHaveBeenCalledTimes(1);
+  });
 
-    const otpResponse = makeResponse();
-    await loginUser(makeRequest(REVIEW_EMAIL, REVIEW_OTP), otpResponse);
+  test("creates the configured reviewer account on first login", async () => {
+    const createdUser = { ...user, save: jest.fn().mockResolvedValue(undefined) };
+    User.findOne.mockReturnValueOnce({
+      select: jest.fn().mockResolvedValue(null),
+    });
+    User.findOne.mockReturnValueOnce({
+      select: jest.fn().mockResolvedValue(user),
+    });
+    User.create.mockResolvedValue(createdUser);
+    DeviceFingerprint.findOne
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        pendingOtp: REVIEW_OTP,
+        otpPurpose: "login",
+        pendingOtpEmail: REVIEW_EMAIL,
+        pendingOtpFingerprint: "review-browser-fingerprint",
+        otpExpiresAt: new Date(Date.now() + 60_000),
+      });
+    const response = makeResponse();
 
-    expect(otpResponse.status).toHaveBeenCalledWith(200);
-    expect(otpResponse.json).toHaveBeenCalledWith(
+    await loginUser(makeRequest(REVIEW_EMAIL), response);
+
+    expect(User.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Play Store Reviewer",
+        email: REVIEW_EMAIL,
+        emailVerified: true,
+        platform: "app",
+        role: "viewer",
+      }),
+    );
+    const reviewerAccount = User.create.mock.calls[0][0];
+    expect(reviewerAccount.password).not.toBe(REVIEW_PASSWORD);
+    await expect(
+      bcrypt.compare(REVIEW_PASSWORD, reviewerAccount.password),
+    ).resolves.toBe(true);
+    expect(response.status).toHaveBeenCalledWith(200);
+    expect(response.json).toHaveBeenCalledWith(
       expect.objectContaining({
         success: true,
         message: "Login successful",
       }),
     );
-    expect(transporter.sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  test("rejects an incorrect configured reviewer password even if a valid OTP is sent", async () => {
+    const request = makeRequest(REVIEW_EMAIL, REVIEW_OTP);
+    request.body.password = "wrong-password";
+    const response = makeResponse();
+
+    await loginUser(request, response);
+
+    expect(response.status).toHaveBeenCalledWith(401);
+    expect(response.json).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Invalid email or password" }),
+    );
+    expect(RefreshToken.create).not.toHaveBeenCalled();
+  });
+
+  test("does not create the reviewer account when the configured password is wrong", async () => {
+    User.findOne.mockReturnValueOnce({
+      select: jest.fn().mockResolvedValue(null),
+    });
+    const request = makeRequest(REVIEW_EMAIL);
+    request.body.password = "incorrect-password";
+    const response = makeResponse();
+
+    await loginUser(request, response);
+
+    expect(User.create).not.toHaveBeenCalled();
+    expect(response.status).toHaveBeenCalledWith(401);
   });
 
   test("keeps location blocking for other accounts", async () => {

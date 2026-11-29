@@ -198,15 +198,19 @@ acceptance, auth-service logs a message ID; that confirms provider acceptance,
 not inbox delivery.
 Play Store reviewer access is optional and disabled by default. To enable it,
 set `PLAY_STORE_REVIEW_MODE=true`, `PLAY_STORE_REVIEW_EMAIL` to the one exact
-review-account email, and `PLAY_STORE_REVIEW_OTP` to the six-digit code in the
+review-account email, `PLAY_STORE_PASSWORD` to its password, and
+`PLAY_STORE_REVIEW_OTP` to the six-digit code in the
 private root `.env` for Docker Compose or `dev-all`, or in the auth-service
 deployment environment/secret manager when running it directly. `dev-all`
-forwards these settings only to auth-service. The reviewer must
-still use the account password, accept the required consent, and pass device
-checks; only login location/VPN blocking and email delivery of that login OTP
-are bypassed. The code is valid only for a rate-limited, unexpired OTP session.
-Normal accounts continue to use the standard location and email-OTP checks.
-Do not enable this for an account containing private user data.
+forwards these settings only to auth-service. When the configured reviewer
+email is not yet registered, the auth service creates its dedicated app account
+after the configured password is verified. Reviewer login accepts only that
+configured password and completes the configured OTP on the server in the same
+request, so the app does not ask the reviewer to enter an OTP. Required consent
+and device checks still apply; only login location/VPN blocking and login OTP
+email delivery are bypassed. Normal accounts continue to use the standard
+location and email-OTP checks. Do not enable this for an account containing
+private user data.
 Google sign-in requires OAuth client IDs for the clients in use. Configure the
 website client as `GOOGLE_CLIENT_ID` (and `VITE_GOOGLE_CLIENT_ID` in the website
 build); configure the app's Android/iOS client IDs as

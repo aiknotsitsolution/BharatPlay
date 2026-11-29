@@ -17,6 +17,7 @@ const authReviewEnvironment = {};
 for (const name of [
   "PLAY_STORE_REVIEW_MODE",
   "PLAY_STORE_REVIEW_EMAIL",
+  "PLAY_STORE_PASSWORD",
   "PLAY_STORE_REVIEW_OTP",
 ]) {
   if (Object.prototype.hasOwnProperty.call(rootEnvironment, name)) {

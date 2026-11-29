@@ -9,17 +9,20 @@ const getPlayStoreReviewConfig = () => {
   }
 
   const email = process.env.PLAY_STORE_REVIEW_EMAIL?.trim().toLowerCase();
+  const password = process.env.PLAY_STORE_PASSWORD?.trim();
   const otp = process.env.PLAY_STORE_REVIEW_OTP?.trim();
   if (
     !REVIEW_EMAIL_PATTERN.test(email || "") ||
+    !password ||
+    password.length < 8 ||
     !REVIEW_OTP_PATTERN.test(otp || "")
   ) {
     throw new Error(
-      "Play Store review mode requires a valid PLAY_STORE_REVIEW_EMAIL and six-digit PLAY_STORE_REVIEW_OTP.",
+      "Play Store review mode requires a valid PLAY_STORE_REVIEW_EMAIL, a PLAY_STORE_PASSWORD of at least eight characters, and a six-digit PLAY_STORE_REVIEW_OTP.",
     );
   }
 
-  return { email, otp };
+  return { email, password, otp };
 };
 
 module.exports = { getPlayStoreReviewConfig };
