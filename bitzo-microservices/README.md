@@ -263,7 +263,7 @@ The local dashboards are:
 - RedisInsight: `http://localhost:5540` (preconfigured for the Compose Redis).
 - BullMQ: `http://localhost:5541/admin/queues` (HTTP Basic Auth; username is
   `BULL_BOARD_USER`, default `admin`, and password is `REDIS_PASSWORD`).
-- Website: `http://localhost`; API gateway health: `http://localhost:5000/health`.
+- Website: `http://localhost`; API gateway health: `https://vidbuxapp.com/health`.
 
 The RedisInsight and BullMQ dashboard ports bind to loopback only. The API
 remains JWT-based and does not enable server-side sessions.
@@ -322,15 +322,10 @@ talks directly to an old monolith URL, change that base URL to
 - Configure host-level TLS, firewall rules, monitoring, and tested backup
   restore procedures as part of the deployment.
 
-
-
-
-
-
 Redis, BullMQ, and the dashboards are running. All Compose services are healthy.
 
 Website: http://localhost
 RedisInsight: http://localhost:5540 — Redis connection preconfigured
 Bull Board: http://localhost:5541/admin/queues — username admin by default; password is REDIS_PASSWORD in the root .env
-Gateway health: http://localhost:5000/health
+Gateway health: https://vidbuxapp.com/health
 Verified the dashboards and health URLs return HTTP 200; Bull Board correctly requires authentication (unauthenticated requests return 401). The focused Redis/BullMQ tests passed: 6 suites, 13 tests. Setup details are in README.md.
