@@ -15,7 +15,7 @@ describe("API origin", () => {
 
     const { API_ORIGIN } = await import("../src/config/api");
 
-    expect(API_ORIGIN).toBe("http://localhost:5000");
+    expect(API_ORIGIN).toBe("https://vidbuxapp.com");
   });
 
   it("uses the current Vite host for LAN development", async () => {
@@ -37,7 +37,7 @@ describe("API origin", () => {
 
     const { API_ORIGIN } = await import("../src/config/api");
 
-    expect(API_ORIGIN).toBe("http://localhost:5000");
+    expect(API_ORIGIN).toBe("https://vidbuxapp.com");
   });
 
   it("uses the current origin for production same-origin proxying", async () => {

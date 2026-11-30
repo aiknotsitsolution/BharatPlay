@@ -14,7 +14,7 @@ describe("fetchAllRecommendedVideos", () => {
 
     await expect(
       fetchVideoPage({
-        apiBase: "http://localhost:5000/api/uservideo",
+        apiBase: "https://vidbuxapp.com/api/uservideo",
         endpoint: "/trending",
         page: 3,
         limit: 20,
