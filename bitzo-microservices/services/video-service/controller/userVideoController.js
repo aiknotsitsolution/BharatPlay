@@ -3511,6 +3511,141 @@ const getCreativeCornerHashtagStats = async (req, res) => {
   }
 };
 
+const normalizeCreativeCornerHashtag = (value) => {
+  if (typeof value !== "string") return null;
+
+  const hashtag = value.trim().replace(/^#+/, "").toLowerCase();
+  return hashtag && !/[\s,]/.test(hashtag) ? hashtag : null;
+};
+
+const getCreativeCornerCategoryIds = async () => {
+  const categories = await categoryModel
+    .find({
+      $or: [
+        { isCreativeCorner: true },
+        { slug: "creative-corner" },
+        { name: /^creative corner$/i },
+      ],
+    })
+    .select("_id")
+    .lean();
+  return categories.map((category) => category._id);
+};
+
+const updateCreativeCornerHashtag = async (req, res) => {
+  const currentHashtag = normalizeCreativeCornerHashtag(req.params.hashtag);
+  const nextHashtag = normalizeCreativeCornerHashtag(req.body?.hashtag);
+
+  if (!currentHashtag || !nextHashtag) {
+    return res.status(400).json({
+      success: false,
+      message: "Enter a valid single hashtag.",
+    });
+  }
+
+  try {
+    const stat = await HashtagStats.findOne({ hashtag: currentHashtag });
+    if (!stat) {
+      return res.status(404).json({
+        success: false,
+        message: "Creative Corner hashtag not found.",
+      });
+    }
+    if (stat.isGraduated) {
+      return res.status(409).json({
+        success: false,
+        message: "Graduated hashtags must be managed as categories.",
+      });
+    }
+    if (currentHashtag === nextHashtag) {
+      return res.json({ success: true, data: { hashtag: nextHashtag } });
+    }
+
+    const duplicate = await HashtagStats.findOne({ hashtag: nextHashtag });
+    if (duplicate) {
+      return res.status(409).json({
+        success: false,
+        message: "That hashtag already exists.",
+      });
+    }
+
+    const categoryIds = await getCreativeCornerCategoryIds();
+    await Video.updateMany(
+      { isCreativeCorner: true, hashtags: currentHashtag },
+      { $set: { "hashtags.$[tag]": nextHashtag } },
+      { arrayFilters: [{ tag: currentHashtag }] },
+    );
+    if (categoryIds.length > 0) {
+      await Channel.updateMany(
+        { category: { $in: categoryIds }, hashtags: currentHashtag },
+        { $set: { "hashtags.$[tag]": nextHashtag } },
+        { arrayFilters: [{ tag: currentHashtag }] },
+      );
+    }
+    await HashtagStats.updateOne(
+      { hashtag: currentHashtag },
+      { $set: { hashtag: nextHashtag, updatedAt: new Date() } },
+    );
+    await invalidateVideoCatalogCache();
+
+    return res.json({ success: true, data: { hashtag: nextHashtag } });
+  } catch (error) {
+    console.error("Creative Corner hashtag update error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update Creative Corner hashtag.",
+    });
+  }
+};
+
+const deleteCreativeCornerHashtag = async (req, res) => {
+  const hashtag = normalizeCreativeCornerHashtag(req.params.hashtag);
+  if (!hashtag) {
+    return res.status(400).json({
+      success: false,
+      message: "Enter a valid hashtag.",
+    });
+  }
+
+  try {
+    const stat = await HashtagStats.findOne({ hashtag });
+    if (!stat) {
+      return res.status(404).json({
+        success: false,
+        message: "Creative Corner hashtag not found.",
+      });
+    }
+    if (stat.isGraduated) {
+      return res.status(409).json({
+        success: false,
+        message: "Graduated hashtags must be managed as categories.",
+      });
+    }
+
+    const categoryIds = await getCreativeCornerCategoryIds();
+    await Video.updateMany(
+      { isCreativeCorner: true, hashtags: hashtag },
+      { $pull: { hashtags: hashtag } },
+    );
+    if (categoryIds.length > 0) {
+      await Channel.updateMany(
+        { category: { $in: categoryIds }, hashtags: hashtag },
+        { $pull: { hashtags: hashtag } },
+      );
+    }
+    await HashtagStats.deleteOne({ hashtag });
+    await invalidateVideoCatalogCache();
+
+    return res.json({ success: true, message: "Hashtag deleted successfully." });
+  } catch (error) {
+    console.error("Creative Corner hashtag delete error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete Creative Corner hashtag.",
+    });
+  }
+};
+
 module.exports = {
   getAllVideos,
   getVideoById,
@@ -3554,5 +3689,7 @@ module.exports = {
   searchVideos,
   getSearchHints,
   getCreativeCornerHashtagStats,
+  updateCreativeCornerHashtag,
+  deleteCreativeCornerHashtag,
   resolveCategory,
 };

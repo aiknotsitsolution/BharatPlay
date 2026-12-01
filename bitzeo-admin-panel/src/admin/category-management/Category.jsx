@@ -18,6 +18,8 @@ import {
   fetchcategory,
   updateCategory,
   fetchCreativeCornerHashtagStats,
+  updateCreativeCornerHashtag,
+  deleteCreativeCornerHashtag,
 } from "@/api";
 import PageHeader from "../../components/layout/PageHeader";
 
@@ -42,6 +44,10 @@ const CategoryManagement = () => {
   const [deletingCategoryId, setDeletingCategoryId] = useState(null);
   const [hashtagStats, setHashtagStats] = useState([]);
   const [hashtagLoading, setHashtagLoading] = useState(true);
+  const [editingHashtag, setEditingHashtag] = useState(null);
+  const [editHashtagName, setEditHashtagName] = useState("");
+  const [savingHashtag, setSavingHashtag] = useState(null);
+  const [deletingHashtag, setDeletingHashtag] = useState(null);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -167,6 +173,53 @@ const CategoryManagement = () => {
       );
     } finally {
       setDeletingCategoryId(null);
+    }
+  };
+
+  const handleSaveHashtag = async (currentHashtag) => {
+    const nextHashtag = editHashtagName.trim().replace(/^#+/, "");
+    if (!nextHashtag || /[\s,]/.test(nextHashtag)) {
+      toast.error("Enter a valid single hashtag", toastStyle);
+      return;
+    }
+
+    setSavingHashtag(currentHashtag);
+    try {
+      await updateCreativeCornerHashtag(currentHashtag, nextHashtag);
+      setEditingHashtag(null);
+      setEditHashtagName("");
+      toast.success("Hashtag updated successfully!", toastStyle);
+      await loadHashtagStats();
+    } catch (err) {
+      console.error("Error updating Creative Corner hashtag:", err);
+      toast.error(
+        err?.response?.data?.message || "Failed to update hashtag",
+        toastStyle,
+      );
+    } finally {
+      setSavingHashtag(null);
+    }
+  };
+
+  const handleDeleteHashtag = async (hashtag) => {
+    const confirmed = window.confirm(
+      `Delete #${hashtag} from Creative Corner videos and channels?`,
+    );
+    if (!confirmed) return;
+
+    setDeletingHashtag(hashtag);
+    try {
+      await deleteCreativeCornerHashtag(hashtag);
+      setHashtagStats((prev) => prev.filter((stat) => stat.hashtag !== hashtag));
+      toast.success("Hashtag deleted successfully!", toastStyle);
+    } catch (err) {
+      console.error("Error deleting Creative Corner hashtag:", err);
+      toast.error(
+        err?.response?.data?.message || "Failed to delete hashtag",
+        toastStyle,
+      );
+    } finally {
+      setDeletingHashtag(null);
     }
   };
 
@@ -369,7 +422,7 @@ const CategoryManagement = () => {
           </p>
         ) : (
           <div className="overflow-x-auto -mx-2">
-            <table className="w-full min-w-[760px]">
+            <table className="w-full min-w-[820px]">
               <thead>
                 <tr className="border-b border-slate-100">
                   <th className="px-4 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
@@ -390,6 +443,9 @@ const CategoryManagement = () => {
                   <th className="px-4 py-3 text-right text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                     Status
                   </th>
+                  <th className="px-4 py-3 text-right text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
@@ -399,7 +455,24 @@ const CategoryManagement = () => {
                     className="hover:bg-slate-50/80 transition-colors"
                   >
                     <td className="px-4 py-3.5 font-medium text-slate-800">
-                      #{stat.hashtag}
+                      {editingHashtag === stat.hashtag ? (
+                        <input
+                          value={editHashtagName}
+                          onChange={(event) =>
+                            setEditHashtagName(event.target.value)
+                          }
+                          onKeyDown={(event) =>
+                            event.key === "Enter" &&
+                            handleSaveHashtag(stat.hashtag)
+                          }
+                          autoFocus
+                          className="w-full max-w-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl
+                                   focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100
+                                   text-slate-800 text-sm transition-all"
+                        />
+                      ) : (
+                        `#${stat.hashtag}`
+                      )}
                     </td>
                     <td className="px-4 py-3.5 text-right text-slate-700">
                       {stat.videoCount || 0}
@@ -423,6 +496,77 @@ const CategoryManagement = () => {
                       >
                         {stat.isFlagged ? "Flagged" : "Tracking"}
                       </span>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center justify-end gap-1">
+                        {editingHashtag === stat.hashtag ? (
+                          <>
+                            <button
+                              onClick={() => handleSaveHashtag(stat.hashtag)}
+                              disabled={
+                                savingHashtag === stat.hashtag ||
+                                !editHashtagName.trim()
+                              }
+                              className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors disabled:opacity-50"
+                              title="Save hashtag"
+                            >
+                              {savingHashtag === stat.hashtag ? (
+                                <Loader2 size={17} className="animate-spin" />
+                              ) : (
+                                <Save size={17} />
+                              )}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingHashtag(null);
+                                setEditHashtagName("");
+                              }}
+                              disabled={savingHashtag === stat.hashtag}
+                              className="p-2 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
+                              title="Cancel"
+                            >
+                              <X size={17} />
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => {
+                                setEditingHashtag(stat.hashtag);
+                                setEditHashtagName(stat.hashtag);
+                              }}
+                              disabled={stat.isGraduated}
+                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-40"
+                              title={
+                                stat.isGraduated
+                                  ? "Graduated hashtags are managed as categories"
+                                  : "Edit hashtag"
+                              }
+                            >
+                              <Edit size={17} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteHashtag(stat.hashtag)}
+                              disabled={
+                                stat.isGraduated ||
+                                deletingHashtag === stat.hashtag
+                              }
+                              className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-40"
+                              title={
+                                stat.isGraduated
+                                  ? "Graduated hashtags are managed as categories"
+                                  : "Delete hashtag and its Creative Corner references"
+                              }
+                            >
+                              {deletingHashtag === stat.hashtag ? (
+                                <Loader2 size={17} className="animate-spin" />
+                              ) : (
+                                <Trash2 size={17} />
+                              )}
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

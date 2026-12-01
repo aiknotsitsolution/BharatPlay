@@ -44,6 +44,8 @@ const {
   searchVideos,
   getSearchHints,
   getCreativeCornerHashtagStats,
+  updateCreativeCornerHashtag,
+  deleteCreativeCornerHashtag,
 } = require("../controller/userVideoController");
 const { imageUpload } = require("../middlewares/multer");
 const isAuthenticated = require("../middlewares/isAuthenticated");
@@ -118,6 +120,16 @@ router.get(
   "/admin/creative-corner/hashtag-stats",
   requireAdmin,
   getCreativeCornerHashtagStats,
+);
+router.put(
+  "/admin/creative-corner/hashtags/:hashtag",
+  requireAdmin,
+  updateCreativeCornerHashtag,
+);
+router.delete(
+  "/admin/creative-corner/hashtags/:hashtag",
+  requireAdmin,
+  deleteCreativeCornerHashtag,
 );
 router.put(
   "/channel/:id",

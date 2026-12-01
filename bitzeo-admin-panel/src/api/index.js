@@ -61,6 +61,15 @@ export const updateCategory = (id, name) =>
 export const deleteCategory = (id) => API.delete(`/category/${id}`);
 export const fetchCreativeCornerHashtagStats = () =>
   API.get("/uservideo/admin/creative-corner/hashtag-stats");
+export const updateCreativeCornerHashtag = (hashtag, nextHashtag) =>
+  API.put(
+    `/uservideo/admin/creative-corner/hashtags/${encodeURIComponent(hashtag)}`,
+    { hashtag: nextHashtag },
+  );
+export const deleteCreativeCornerHashtag = (hashtag) =>
+  API.delete(
+    `/uservideo/admin/creative-corner/hashtags/${encodeURIComponent(hashtag)}`,
+  );
 
 // Subcategory
 export const fetchSubcategory = (categoryId) =>
