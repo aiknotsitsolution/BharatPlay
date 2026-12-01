@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════════
-   VidBuxApp DESIGN SYSTEM — based on MaterialM (BLUE_THEME)
-   Light  = MaterialM LIGHT BLUE_THEME   (bg #F8FAFD, primary #00A1FF)
-   Dark   = MaterialM DARK BLUE_THEME    (bg #1A2537, primary #00A1FF)
+   VidBuxApp DESIGN SYSTEM — inspired by the logo's coral-to-red gradient
+   Light  = warm porcelain surfaces with vivid coral accents
+   Dark   = charcoal surfaces with softer coral highlights
    Space Grotesk display + Inter body.
    ══════════════════════════════════════════════════════════════ */
 
@@ -40,49 +40,45 @@
   --shadow-bp-lift: 0 4px 12px rgba(39, 55, 77, 0.04);
 }
 
-/* ─── Light Theme (default) — Steel Blue palette ─── */
+/* ─── Light Theme (default) ─── */
 :root,
 [data-theme="light"] {
-  /* MaterialM LIGHT — BLUE_THEME */
-  --bp-navy: #111c2d; /* textPrimary (active nav / btn-navy → white text) */
-  --bp-surface: #f8fafd; /* background / containerBg */
+  --bp-navy: #2b1d21;
+  --bp-surface: #fff8f6;
   --bp-card: #ffffff; /* surface */
-  --bp-elevated: #eff4fa; /* hoverColor / light */
-  --bp-border: #e0e6eb; /* borderColor */
-  --bp-blue: #00a1ff; /* primary */
-  --bp-cyan: #0074ba; /* info (darkened for readable text on white) */
-  --bp-orange: #fa896b;
+  --bp-elevated: #fff0ed;
+  --bp-border: #f0deda;
+  --bp-blue: #ed3f59; /* primary */
+  --bp-cyan: #d93850; /* readable coral-red for links and info */
+  --bp-orange: #ff704f;
   --bp-yellow: #9a5b00; /* warning (darkened: MaterialM #ffae1f fails on white) */
-  --bp-text: #111c2d; /* textPrimary */
-  --bp-text-secondary: #7b8893; /* textSecondary */
-  --bp-text-muted: #526b7a; /* muted */
-  --bp-hover: #eff4fa;
-  --bp-primary-soft: rgba(0, 161, 255, 0.12);
-  /* table chrome — blue-tint header + hairline (no zebra: rows stay uniform) */
-  --bp-table-head: #eff6ff;
-  --bp-table-head-border: #e1ebf9;
+  --bp-text: #2b1d21;
+  --bp-text-secondary: #76656a;
+  --bp-text-muted: #8d777c;
+  --bp-hover: #fff0ed;
+  --bp-primary-soft: rgba(237, 63, 89, 0.12);
+  --bp-table-head: #fff3f0;
+  --bp-table-head-border: #f4dfdc;
 }
 
 /* ─── Dark Theme ─── */
 [data-theme="dark"] {
-  /* MaterialM DARK — DARK_BLUE_THEME */
-  --bp-navy: #2a3851; /* hoverColor — active nav / btn-navy */
-  --bp-surface: #1a2537; /* background / containerBg */
-  --bp-card: #1f2a3d; /* surface */
-  --bp-elevated: #2a3851; /* hoverColor */
-  --bp-border: #333f55; /* borderColor */
-  --bp-blue: #00a1ff; /* primary */
-  --bp-cyan: #3cacc8; /* info */
-  --bp-orange: #fb9678; /* secondary */
+  --bp-navy: #24191e;
+  --bp-surface: #171316;
+  --bp-card: #211a1f;
+  --bp-elevated: #30232a;
+  --bp-border: #443039;
+  --bp-blue: #ff6470;
+  --bp-cyan: #ff8068;
+  --bp-orange: #ff8a6e;
   --bp-yellow: #ffae1f; /* warning */
-  --bp-text: #eaeff4; /* textPrimary */
-  --bp-text-secondary: #a4b4c9;
-  --bp-text-muted: #7c8fac; /* textSecondary */
-  --bp-hover: #2a3851;
-  --bp-primary-soft: rgba(0, 161, 255, 0.16);
-  /* table chrome — darker header + hairline (no zebra: rows stay uniform) */
-  --bp-table-head: #26324a;
-  --bp-table-head-border: #3a4761;
+  --bp-text: #f7edf0;
+  --bp-text-secondary: #c2adb4;
+  --bp-text-muted: #a38b93;
+  --bp-hover: #30232a;
+  --bp-primary-soft: rgba(255, 100, 112, 0.16);
+  --bp-table-head: #2b2026;
+  --bp-table-head-border: #49333c;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -183,8 +179,8 @@
 
 /* accent icon gradients (both themes) */
 .kpi-blue {
-  --kpi-a: #00a1ff;
-  --kpi-b: #0074ba;
+  --kpi-a: #ff704f;
+  --kpi-b: #ed3158;
 }
 .kpi-emerald {
   --kpi-a: #10c996;
@@ -288,22 +284,22 @@
 .pa-blue {
   background: linear-gradient(
     135deg,
-    rgba(0, 161, 255, 0.24),
-    rgba(0, 161, 255, 0.07)
+    rgba(255, 100, 74, 0.24),
+    rgba(255, 100, 74, 0.07)
   );
 }
 .pa-cyan {
   background: linear-gradient(
     135deg,
-    rgba(6, 182, 212, 0.24),
-    rgba(6, 182, 212, 0.07)
+    rgba(237, 63, 89, 0.2),
+    rgba(237, 63, 89, 0.06)
   );
 }
 .pa-violet {
   background: linear-gradient(
     135deg,
-    rgba(139, 92, 246, 0.24),
-    rgba(139, 92, 246, 0.07)
+    rgba(255, 125, 145, 0.2),
+    rgba(255, 125, 145, 0.06)
   );
 }
 .pa-pink {
@@ -353,8 +349,8 @@
 
 /* light — pastel paper tints */
 html:not([data-theme="dark"]) .kpi-blue {
-  --kpi-bg: linear-gradient(150deg, #e3f2ff, #f6fbff);
-  --kpi-art-1: rgba(0, 161, 255, 0.16);
+  --kpi-bg: linear-gradient(150deg, #ffe5df, #fff5f1);
+  --kpi-art-1: rgba(255, 100, 74, 0.16);
   --kpi-art-2: rgba(255, 255, 255, 0.7);
 }
 html:not([data-theme="dark"]) .kpi-emerald {
@@ -395,8 +391,8 @@ html:not([data-theme="dark"]) .kpi-teal {
 
 /* dark — deep accent tints over the MaterialM navy surface */
 [data-theme="dark"] .kpi-blue {
-  --kpi-bg: linear-gradient(150deg, #1e3a55, #1a2c42);
-  --kpi-art-1: rgba(0, 161, 255, 0.16);
+  --kpi-bg: linear-gradient(150deg, #48262d, #2b2027);
+  --kpi-art-1: rgba(255, 100, 112, 0.18);
   --kpi-art-2: rgba(255, 255, 255, 0.04);
 }
 [data-theme="dark"] .kpi-emerald {
@@ -827,7 +823,7 @@ html[data-theme="dark"] .hover\:bg-red-50:hover {
    (hover:bg-slate-50/80 ← the light row highlight bug), light tint
    fills (bg-blue-50, bg-emerald-50 …), dark -600/-700 status text,
    pale solid borders and pale focus rings. All remapped to the
-   MaterialM dark tokens / bright status tones.
+   dark theme tokens / bright status tones.
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Light tint fills → soft tinted paper on the dark card ── */
@@ -837,7 +833,7 @@ html[data-theme="dark"] .bg-blue-100,
 html[data-theme="dark"] .hover\:bg-blue-100:hover,
 html[data-theme="dark"] .file\:bg-blue-50::file-selector-button,
 html[data-theme="dark"] .hover\:file\:bg-blue-100:hover::file-selector-button {
-  background-color: rgba(0, 161, 255, 0.14) !important;
+  background-color: rgba(255, 100, 112, 0.14) !important;
 }
 html[data-theme="dark"] .bg-emerald-50,
 html[data-theme="dark"] .hover\:bg-emerald-50:hover,
@@ -882,7 +878,7 @@ html[data-theme="dark"] .text-blue-700,
 html[data-theme="dark"] .hover\:text-blue-600:hover,
 html[data-theme="dark"] .hover\:text-blue-700:hover,
 html[data-theme="dark"] .file\:text-blue-600::file-selector-button {
-  color: #60a5fa !important;
+  color: #ff8290 !important;
 }
 html[data-theme="dark"] .text-emerald-600,
 html[data-theme="dark"] .text-emerald-700,
@@ -951,7 +947,7 @@ html[data-theme="dark"] .border-violet-100 {
 html[data-theme="dark"] .focus\:ring-blue-100:focus,
 html[data-theme="dark"] .ring-blue-50,
 html[data-theme="dark"] .ring-blue-100 {
-  --tw-ring-color: rgba(0, 161, 255, 0.45) !important;
+  --tw-ring-color: rgba(255, 100, 112, 0.45) !important;
 }
 html[data-theme="dark"] .ring-slate-100 {
   --tw-ring-color: var(--bp-border) !important;
@@ -1000,28 +996,21 @@ html[data-theme="light"] .text-rose-300 {
 html[data-theme="light"] .focus\:ring-blue-100:focus,
 html[data-theme="light"] .ring-blue-50,
 html[data-theme="light"] .ring-blue-100 {
-  --tw-ring-color: rgba(0, 161, 255, 0.32) !important;
+  --tw-ring-color: rgba(237, 63, 89, 0.32) !important;
 }
 
-/* ══════════════════════════════════════════════════════════════
-   PRIMARY ACTION BUTTONS — deep, matte brand blue
-   bg-blue-600 + hover:bg-blue-700 is the primary CTA on every page.
-   Cyan-leaning #00A1FF → #0089d9 still read as glowy on large fills,
-   so buttons drop to a deeper, low-glare navy-blue (saturation and
-   luminance both down). Accents/links/sidebar keep #00A1FF.
-   Also kills the button glow carriers: shadow/ring removed.
-   ══════════════════════════════════════════════════════════════ */
+/* Primary actions use the deeper logo red for readable, calm button fills. */
 .bg-blue-600 {
-  background-color: #0b5fbd !important;
+  background-color: #ed3f59 !important;
 }
 .hover\:bg-blue-700:hover {
-  background-color: #094e9c !important;
+  background-color: #cf304b !important;
 }
 .hover\:bg-blue-600:hover {
-  background-color: #0a54a8 !important;
+  background-color: #db354f !important;
 }
 .bg-blue-700 {
-  background-color: #094e9c !important;
+  background-color: #cf304b !important;
 }
 /* buttons: no glossy lift — shadows/rings on the blue fill only */
 .bg-blue-600.shadow-sm,
@@ -1036,30 +1025,101 @@ html[data-theme="light"] .ring-blue-100 {
    COMPONENT UTILITIES
    ══════════════════════════════════════════════════════════════ */
 
-/* ─── Top bar — light: solid white floating bar (MaterialM appbar),
-   hairline replaced by a soft bottom shadow; dark: translucent card ─── */
+/* ─── Top bar — light: warm white; dark: translucent charcoal card ─── */
 .app-topbar {
-  background-color: #ffffff !important;
+  background-color: rgba(255, 252, 251, 0.96) !important;
   border-bottom: none !important;
   box-shadow:
-    0 1px 2px rgba(17, 28, 45, 0.05),
-    0 10px 24px rgba(17, 28, 45, 0.06);
+    0 1px 2px rgba(43, 29, 33, 0.04),
+    0 10px 24px rgba(112, 47, 58, 0.06);
 }
 [data-theme="dark"] .app-topbar {
-  background-color: rgba(31, 42, 61, 0.92) !important;
+  background-color: rgba(33, 26, 31, 0.92) !important;
   border-bottom: 1px solid var(--bp-border) !important;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
-/* ─── Sidebar — palette taken from the 2nd KPI state card (emerald) ───
-   Background = that card's dark teal gradient (#193940 → #1a2c3c),
-   light ink, emerald accent pill. Same look in BOTH themes. */
+/* Dashboard welcome panel — full logo gradient, softened with ambient light. */
+.dashboard-welcome-gradient {
+  background: linear-gradient(112deg, #ff7654 0%, #f34b4f 52%, #d92758 100%);
+  box-shadow: 0 14px 30px -18px rgba(217, 39, 88, 0.52);
+}
+[data-theme="dark"] .dashboard-welcome-gradient {
+  box-shadow: 0 18px 34px -18px rgba(255, 82, 105, 0.32);
+}
+
+.dashboard-page > * {
+  animation: dashboard-enter 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.dashboard-page > *:nth-child(1) { animation-delay: 40ms; }
+.dashboard-page > *:nth-child(2) { animation-delay: 90ms; }
+.dashboard-page > *:nth-child(3) { animation-delay: 140ms; }
+.dashboard-page > *:nth-child(4) { animation-delay: 190ms; }
+.dashboard-page > *:nth-child(5) { animation-delay: 240ms; }
+.dashboard-page > *:nth-child(6) { animation-delay: 290ms; }
+.dashboard-page > *:nth-child(7) { animation-delay: 340ms; }
+
+.dashboard-metric-grid > * {
+  animation: dashboard-enter 620ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.dashboard-metric-grid > *:nth-child(1) { animation-delay: 40ms; }
+.dashboard-metric-grid > *:nth-child(2) { animation-delay: 90ms; }
+.dashboard-metric-grid > *:nth-child(3) { animation-delay: 140ms; }
+.dashboard-metric-grid > *:nth-child(4) { animation-delay: 190ms; }
+.dashboard-metric-grid > *:nth-child(5) { animation-delay: 240ms; }
+.dashboard-metric-grid > *:nth-child(6) { animation-delay: 290ms; }
+.dashboard-metric-grid > *:nth-child(7) { animation-delay: 340ms; }
+.dashboard-metric-grid > *:nth-child(8) { animation-delay: 390ms; }
+
+.dashboard-panel {
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.dashboard-panel:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--bp-blue) 30%, var(--bp-border));
+  box-shadow: 0 18px 38px -28px rgba(85, 34, 45, 0.42);
+}
+.dashboard-panel-mark {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ff8057, #ed3158);
+  box-shadow: 0 0 0 4px rgba(237, 63, 89, 0.1);
+}
+
+@keyframes dashboard-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page > *,
+  .dashboard-metric-grid > * {
+    animation: none !important;
+  }
+  .dashboard-panel,
+  .dashboard-panel:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ─── Sidebar — dark charcoal with the logo's coral-red active state ─── */
 .sidebar-shell,
 .sidebar-gradient {
-  background: linear-gradient(160deg, #193940, #1a2c3c);
+  background: linear-gradient(160deg, #25191e, #321c24);
   border-right: 1px solid rgba(255, 255, 255, 0.07);
-  /* soft elevation — shadow falls to the right, over the page */
-  box-shadow: 8px 0 26px -10px rgba(4, 22, 26, 0.45);
+  box-shadow: 8px 0 26px -10px rgba(38, 13, 20, 0.42);
 }
 
 /* sidebar ink — always light on the dark teal surface */
@@ -1096,54 +1156,43 @@ html[data-theme="light"] .ring-blue-100 {
   --tw-ring-color: rgba(255, 255, 255, 0.25);
 }
 
-/* Active nav pill — ₹ icon colour from the 2nd home card
-   (Revenue growth, kpi-teal #14b8a6 → #0d9488) darkened one step */
+/* Active nav pill — logo-inspired coral-to-red gradient */
 .sidebar-shell .nav-pill-active,
 .sidebar-gradient .nav-pill-active {
-  background: linear-gradient(135deg, #0b8a7e, #06615a);
+  background: linear-gradient(135deg, #ff7654, #e93158);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 8px 18px rgba(6, 97, 90, 0.45);
+  box-shadow: 0 8px 18px rgba(233, 49, 88, 0.28);
 }
 .sidebar-shell .nav-pill-active svg,
 .sidebar-gradient .nav-pill-active svg {
   color: #ffffff;
 }
 
-/* ─── Brand wordmark (theme-aware) ───
-   Light theme: darkened version of the brand gradient (readable on light bg).
-   Dark theme: original bright gradient with glow. */
+/* ─── Brand wordmark (theme-aware) ─── */
 .brand-wordmark {
   background-image: linear-gradient(
     120deg,
-    #8a6a12 0%,
-    #a87a0e 25%,
-    #b33a2e 50%,
-    #a84a3c 62%,
-    #1c5aa0 85%,
-    #2a66ae 100%
+    #e94b3c 0%,
+    #f34b4f 52%,
+    #d92758 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 1px rgba(39, 55, 77, 0.14));
+  filter: drop-shadow(0 1px 1px rgba(112, 47, 58, 0.14));
 }
 [data-theme="dark"] .brand-wordmark {
   background-image: linear-gradient(
     120deg,
-    #f8e7b3 0%,
-    #e7c766 25%,
-    #ef6b5e 50%,
-    #ea8a7e 62%,
-    #56a1e8 85%,
-    #7fbcf2 100%
+    #ff8b67 0%,
+    #ff6470 55%,
+    #ff91a0 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 7px rgba(231, 199, 102, 0.4))
-    drop-shadow(0 0 14px rgba(239, 107, 94, 0.3))
-    drop-shadow(0 0 18px rgba(86, 161, 232, 0.3));
+  filter: drop-shadow(0 0 10px rgba(255, 100, 112, 0.28));
 }
 
 .sidebar-divider {
@@ -1197,11 +1246,11 @@ html[data-theme="light"] .ring-blue-100 {
   color: #ffffff !important;
 }
 .btn-primary {
-  background: linear-gradient(135deg, #00a1ff 0%, #0074ba 100%) !important;
+  background: linear-gradient(135deg, #ff704f 0%, #ed3158 100%) !important;
   color: #ffffff !important;
 }
 .btn-primary:hover {
-  background: linear-gradient(135deg, #33b4ff 0%, #0088d6 100%) !important;
+  background: linear-gradient(135deg, #ff8063 0%, #f04464 100%) !important;
 }
 .btn-primary:disabled {
   opacity: 0.6;
@@ -1440,14 +1489,13 @@ html[data-theme="light"] .ring-blue-100 {
 
 /* ─── Login / auth surface ─── */
 /* Theme-aware backdrop for login / signup / forgot-password shells.
-   Light: MaterialM light background (#f8fafd) so the white card reads as a card.
-   Dark: deep navy (#111c2d) — --bp-navy in dark (#2a3851) was LIGHTER than the
-   card (#1f2a3d), which made the card look muddy/inverted. */
+   Light: warm brand surface so the white card reads as a card.
+   Dark: deep charcoal for clear separation from the card. */
 .auth-shell {
   background-color: var(--bp-surface);
 }
 [data-theme="dark"] .auth-shell {
-  background-color: #111c2d;
+  background-color: #171316;
 }
 
 .glass-card {
@@ -1458,7 +1506,7 @@ html[data-theme="light"] .ring-blue-100 {
 }
 [data-theme="dark"] .glass-card {
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
-  border-color: #3a4761;
+  border-color: #49333c;
 }
 
 .glow-hover {
@@ -1468,11 +1516,11 @@ html[data-theme="light"] .ring-blue-100 {
 }
 .glow-hover:hover {
   box-shadow: none;
-  border-color: #9db2bf;
+  border-color: #e7b9b7;
 }
 [data-theme="dark"] .glow-hover:hover {
   box-shadow: none;
-  border-color: #526d82;
+  border-color: #76505b;
 }
 
 .gradient-border-card {
@@ -1485,11 +1533,11 @@ html[data-theme="light"] .ring-blue-100 {
     box-shadow 0.15s ease;
 }
 .gradient-border-card:hover {
-  border-color: #9db2bf;
+  border-color: #e7b9b7;
   box-shadow: none;
 }
 [data-theme="dark"] .gradient-border-card:hover {
-  border-color: #526d82;
+  border-color: #76505b;
   box-shadow: none;
 }
 
@@ -1508,7 +1556,7 @@ html[data-theme="light"] .ring-blue-100 {
 .snapshot-glow-cyan:hover,
 .snapshot-glow-yellow:hover,
 .snapshot-glow-green:hover {
-  border-color: #9db2bf;
+  border-color: #e7b9b7;
   box-shadow: none;
 }
 [data-theme="dark"] .stat-glow-blue:hover,
@@ -1521,7 +1569,7 @@ html[data-theme="light"] .ring-blue-100 {
 [data-theme="dark"] .snapshot-glow-cyan:hover,
 [data-theme="dark"] .snapshot-glow-yellow:hover,
 [data-theme="dark"] .snapshot-glow-green:hover {
-  border-color: #526d82;
+  border-color: #76505b;
 }
 
 .nav-active-glow {
@@ -1532,6 +1580,18 @@ html[data-theme="light"] .ring-blue-100 {
 
 .page-bg-gradient {
   background-color: var(--bp-surface);
+  background-image: radial-gradient(
+    ellipse at 92% 0%,
+    rgba(237, 63, 89, 0.055),
+    transparent 34rem
+  );
+}
+[data-theme="dark"] .page-bg-gradient {
+  background-image: radial-gradient(
+    ellipse at 92% 0%,
+    rgba(255, 100, 112, 0.075),
+    transparent 36rem
+  );
 }
 
 /* ══════════════════════════════════════════════════════════════

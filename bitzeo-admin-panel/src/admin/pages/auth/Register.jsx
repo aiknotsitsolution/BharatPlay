@@ -93,11 +93,11 @@ export default function Register() {
                 className="text-[24px] font-black tracking-tight font-display"
                 style={{
                   background:
-                    "linear-gradient(120deg, #F8E7B3 0%, #E7C766 25%, #EF6B5E 50%, #EA8A7E 62%, #56A1E8 85%, #7FBCF2 100%)",
+                    "linear-gradient(120deg, #ff8057 0%, #ff5b4e 42%, #ed3158 78%, #ff98a8 100%)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   filter:
-                    "drop-shadow(0 0 8px rgba(231,199,102,0.4)) drop-shadow(0 0 15px rgba(239,107,94,0.3)) drop-shadow(0 0 20px rgba(86,161,232,0.3))",
+                    "drop-shadow(0 0 10px rgba(255,100,112,0.3))",
                 }}
               >
                 VidBuxApp

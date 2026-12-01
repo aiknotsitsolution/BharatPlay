@@ -6,10 +6,10 @@ import { kindStyle, timeAgo } from "../../hooks/useNotifications";
 const VISIBLE_MAX = 3;
 const TOAST_MS = 6000;
 
-// bright accents — readable on the dark-teal toast body (sidebar palette)
+// Bright accents — readable on the charcoal toast body.
 const TOAST_ACCENT = {
-  video: "#38a8ff",
-  short: "#22d3ee",
+  video: "#ff8464",
+  short: "#ff647f",
   case: "#fbbf24",
   user: "#34d399",
 };
@@ -42,7 +42,7 @@ function PushToast({ item, notif }) {
     <div
       role="status"
       onClick={open}
-      style={{ background: "linear-gradient(160deg, #193940, #1a2c3c)" }}
+      style={{ background: "linear-gradient(160deg, #2b1d22, #3a202a)" }}
       className="pointer-events-auto w-full border border-white/10 rounded-2xl shadow-xl px-3 py-2.5 flex items-start gap-3 cursor-pointer hover:brightness-110 animate-in fade-in slide-in-from-top-2 duration-300"
     >
       <div
@@ -54,20 +54,20 @@ function PushToast({ item, notif }) {
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 mb-0.5">
-          <span className="text-[10.5px] font-bold text-[#8ea3bd] uppercase tracking-wide">
+          <span className="text-[10.5px] font-bold text-[#e2c5cc] uppercase tracking-wide">
             VidBuxApp
           </span>
-          <span className="w-1 h-1 rounded-full bg-[#8ea3bd]/60" />
-          <span className="text-[10.5px] font-medium text-[#8ea3bd]">
+          <span className="w-1 h-1 rounded-full bg-[#e2c5cc]/60" />
+          <span className="text-[10.5px] font-medium text-[#e2c5cc]">
             {timeAgo(item.date)}
           </span>
-          <span className="ml-auto w-2 h-2 rounded-full bg-[#00a1ff] shrink-0" />
+          <span className="ml-auto w-2 h-2 rounded-full bg-[#ff6470] shrink-0" />
         </div>
 
-        <p className="text-[13px] font-bold text-[#eaeff4] truncate">
+        <p className="text-[13px] font-bold text-[#fff1f4] truncate">
           {item.title}
         </p>
-        <p className="text-[11.5px] text-[#a4b4c9] truncate mt-0.5">
+        <p className="text-[11.5px] text-[#d3b9c0] truncate mt-0.5">
           {item.sub}
         </p>
       </div>

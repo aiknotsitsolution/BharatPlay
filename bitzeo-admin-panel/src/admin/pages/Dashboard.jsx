@@ -68,11 +68,65 @@ const formatCount = (value) => {
 };
 
 const formatTooltipValue = (value) => Number(value || 0).toLocaleString();
+const chartAnimationsEnabled =
+  typeof window === "undefined" ||
+  typeof window.matchMedia !== "function" ||
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function CountUp({ value, format = formatCount, suffix = "" }) {
+  const numericValue = Number(value);
+  const hasValue =
+    value !== null &&
+    value !== undefined &&
+    value !== "" &&
+    Number.isFinite(numericValue);
+  const [animation, setAnimation] = useState({ target: null, value: 0 });
+
+  useEffect(() => {
+    if (!hasValue || !chartAnimationsEnabled || numericValue === 0) return undefined;
+
+    const duration = 950;
+    let frameId;
+    let startedAt;
+
+    const animate = (timestamp) => {
+      if (startedAt === undefined) startedAt = timestamp;
+      const progress = Math.min((timestamp - startedAt) / duration, 1);
+      const easedProgress = 1 - (1 - progress) ** 3;
+      setAnimation({
+        target: numericValue,
+        value: Math.round(numericValue * easedProgress),
+      });
+      if (progress < 1) frameId = requestAnimationFrame(animate);
+    };
+
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
+  }, [hasValue, numericValue]);
+
+  if (!hasValue) return <span>—</span>;
+
+  const finalValue = `${format(numericValue)}${suffix}`;
+  const displayedCount =
+    chartAnimationsEnabled && numericValue !== 0
+      ? animation.target === numericValue
+        ? animation.value
+        : 0
+      : numericValue;
+  const displayedValue = `${format(displayedCount)}${suffix}`;
+
+  return (
+    <span>
+      <span aria-hidden="true">{displayedValue}</span>
+      <span className="sr-only">{finalValue}</span>
+    </span>
+  );
+}
 
 function Panel({ title, subtitle, action, children, className = "", art = null }) {
   return (
     <section
-      className={`relative min-w-0 rounded-2xl border border-bp-border/60 bg-bp-card p-5 shadow-bp-soft sm:p-6 ${className}`}
+      className={`dashboard-panel relative min-w-0 rounded-2xl border border-bp-border/60 bg-bp-card p-5 shadow-bp-soft sm:p-6 ${className}`}
     >
       {/* paper artwork layer — cut-paper shapes clipped to the card */}
       {art ? (
@@ -86,7 +140,8 @@ function Panel({ title, subtitle, action, children, className = "", art = null }
 
       <div className="relative mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-semibold text-bp-text">
+          <h2 className="flex items-center gap-2 font-display text-base font-semibold text-bp-text">
+            <span className="dashboard-panel-mark" aria-hidden="true" />
             {title}
           </h2>
           {subtitle && (
@@ -129,9 +184,9 @@ const UPLOADS_ART = (
 
 function WelcomeBanner({ name, stats, updated, refreshing, onRefresh }) {
   return (
-    <section className="relative flex flex-col rounded-2xl">
+    <section className="dashboard-panel relative flex flex-col rounded-2xl">
       {/* Gradient body — clipped so glow blobs stay inside the card */}
-      <div className="absolute inset-0 overflow-hidden rounded-2xl bg-gradient-to-r from-[#00a1ff] via-[#0088e6] to-[#0074ba] shadow-lg shadow-blue-600/20">
+      <div className="dashboard-welcome-gradient absolute inset-0 overflow-hidden rounded-2xl">
         <div className="pointer-events-none absolute -left-20 -top-24 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 right-1/4 h-52 w-52 rounded-full bg-white/10 blur-3xl" />
       </div>
@@ -157,7 +212,11 @@ function WelcomeBanner({ name, stats, updated, refreshing, onRefresh }) {
                 }`}
               >
                 <p className="text-lg font-bold leading-tight text-white sm:text-xl">
-                  {stat.value}
+                  <CountUp
+                    value={stat.value}
+                    format={stat.format}
+                    suffix={stat.suffix}
+                  />
                 </p>
                 <p className="mt-0.5 text-[11px] font-medium text-white/75">
                   {stat.label}
@@ -174,7 +233,7 @@ function WelcomeBanner({ name, stats, updated, refreshing, onRefresh }) {
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1e88e5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-bp-blue transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-70"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -197,11 +256,8 @@ function WelcomeBanner({ name, stats, updated, refreshing, onRefresh }) {
 
 function MetricCard({ title, value, detail, icon, accent, chip }) {
   const MetricIcon = icon;
-  const displayValue =
-    value === null || value === undefined ? "—" : formatCount(value);
-
   return (
-    <article className={`kpi-card ${accent}`}>
+    <article className={`kpi-card dashboard-metric-card ${accent}`}>
       {/* paper artwork — soft overlapping circles */}
       <span className="kpi-art kpi-art-a" aria-hidden="true" />
       <span className="kpi-art kpi-art-b" aria-hidden="true" />
@@ -213,7 +269,7 @@ function MetricCard({ title, value, detail, icon, accent, chip }) {
       <div className="relative mt-4">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-display text-[24px] font-bold leading-none tracking-tight">
-            {displayValue}
+            <CountUp value={value} />
           </p>
           {chip ? <span className="kpi-chip">{chip}</span> : null}
         </div>
@@ -240,8 +296,8 @@ function TopVideoTooltip({ active, payload, label, range }) {
   if (!row) return null;
 
   const entries = [
-    { key: "longViews", color: "#8b5cf6", kind: "Long video", top: row.longTop },
-    { key: "shortViews", color: "#ff5c8a", kind: "Short", top: row.shortTop },
+    { key: "longViews", color: "#ff704f", kind: "Long video", top: row.longTop },
+    { key: "shortViews", color: "#d92758", kind: "Short", top: row.shortTop },
   ].filter((entry) => payload.some((p) => p.dataKey === entry.key));
 
   const periodText = range === "month" ? "this month" : "this day";
@@ -317,7 +373,7 @@ function TopVideosCard({ data }) {
   });
 
   return (
-    <article className="kpi-card kpi-card--chart kpi-teal col-span-1 min-[480px]:col-span-2 lg:col-span-3 xl:col-span-3">
+    <article className="kpi-card dashboard-metric-card kpi-card--chart kpi-blue col-span-1 min-[480px]:col-span-2 lg:col-span-3 xl:col-span-3">
       {/* artwork clipped by inner layer so the chart tooltip can escape */}
       <span className="kpi-art-clip" aria-hidden="true">
         <span className="kpi-art kpi-art-a" />
@@ -332,7 +388,7 @@ function TopVideosCard({ data }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-display text-[24px] font-bold leading-none tracking-tight">
-                {formatCount(peak)}
+                <CountUp value={peak} />
               </p>
               <span className="kpi-chip">{peakKind} lead</span>
             </div>
@@ -344,11 +400,11 @@ function TopVideosCard({ data }) {
               style={{ color: "var(--kpi-sub)" }}
             >
               <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" />
+                <span className="h-2 w-2 rounded-full bg-[#ff704f]" />
                 Long
               </span>
               <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-[#ff5c8a]" />
+                <span className="h-2 w-2 rounded-full bg-[#d92758]" />
                 Shorts
               </span>
             </p>
@@ -412,16 +468,22 @@ function TopVideosCard({ data }) {
             <Bar
               dataKey="longViews"
               name="Long"
-              fill="#8b5cf6"
+              fill="#ff704f"
               radius={[3, 3, 0, 0]}
               maxBarSize={16}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={850}
+              animationEasing="ease-out"
             />
             <Bar
               dataKey="shortViews"
               name="Shorts"
-              fill="#ff5c8a"
+              fill="#d92758"
               radius={[3, 3, 0, 0]}
               maxBarSize={16}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1000}
+              animationEasing="ease-out"
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -581,7 +643,7 @@ const AD_TREND = [
 
 function RevenueGrowthCard() {
   return (
-    <article className="kpi-card kpi-teal">
+    <article className="kpi-card kpi-rose">
       <span className="kpi-art kpi-art-a" aria-hidden="true" />
       <span className="kpi-art kpi-art-b" aria-hidden="true" />
 
@@ -592,7 +654,7 @@ function RevenueGrowthCard() {
 
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
           <p className="font-display text-[28px] font-bold leading-none tracking-tight">
-            {formatINR(REVENUE.month)}
+            <CountUp value={REVENUE.month} format={formatINR} />
           </p>
           <span className="kpi-chip">+{REVENUE.trend}%</span>
         </div>
@@ -605,7 +667,8 @@ function RevenueGrowthCard() {
             className="text-[11px] leading-snug"
             style={{ color: "var(--kpi-sub)" }}
           >
-            {formatINR(REVENUE.week)} this week · {formatINR(REVENUE.today)}{" "}
+            <CountUp value={REVENUE.week} format={formatINR} /> this week ·{" "}
+            <CountUp value={REVENUE.today} format={formatINR} />{" "}
             today
           </p>
         </div>
@@ -621,8 +684,8 @@ function RevenueGrowthCard() {
           >
             <defs>
               <linearGradient id="revenueTrendFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#14b8a6" stopOpacity={0.38} />
-                <stop offset="100%" stopColor="#14b8a6" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="#ff6470" stopOpacity={0.38} />
+                <stop offset="100%" stopColor="#ff6470" stopOpacity={0.02} />
               </linearGradient>
             </defs>
             {/* hidden Y axis — keeps the goal line inside the plot, shows no 1k/2k ticks */}
@@ -675,17 +738,21 @@ function RevenueGrowthCard() {
               strokeWidth={1.5}
               strokeDasharray="5 4"
               dot={false}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1000}
+              animationEasing="ease-out"
             />
             <Area
               type="monotone"
               dataKey="value"
               name="This year"
-              stroke="#14b8a6"
+              stroke="#ff6470"
               strokeWidth={2.5}
               fill="url(#revenueTrendFill)"
               activeDot={{ r: 3.5, strokeWidth: 0 }}
-              isAnimationActive
-              animationDuration={750}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1100}
+              animationEasing="ease-out"
             />
             {/* glowing end point — pulsing ping animation */}
             <ReferenceDot
@@ -693,8 +760,8 @@ function RevenueGrowthCard() {
               x={REVENUE_TREND[REVENUE_TREND.length - 1].month}
               y={REVENUE_TREND[REVENUE_TREND.length - 1].value}
               r={4}
-              fill="#14b8a6"
-              stroke="#14b8a6"
+              fill="#ff6470"
+              stroke="#ff6470"
               strokeOpacity={0.28}
               strokeWidth={8}
             />
@@ -713,7 +780,7 @@ function WeeklyUsersChart({ data }) {
       action={
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium">
           <span className="flex items-center gap-1.5 text-bp-text-secondary">
-            <span className="h-2 w-2 rounded-full bg-[#00a1ff]" />
+            <span className="h-2 w-2 rounded-full bg-bp-blue" />
             Month-wise
           </span>
           <span className="flex items-center gap-1.5 text-bp-text-secondary">
@@ -731,8 +798,8 @@ function WeeklyUsersChart({ data }) {
           >
             <defs>
               <linearGradient id="usersMonthFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#00a1ff" stopOpacity={0.3} />
-                <stop offset="100%" stopColor="#00a1ff" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--bp-blue)" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="var(--bp-blue)" stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid
@@ -785,10 +852,13 @@ function WeeklyUsersChart({ data }) {
               type="monotone"
               dataKey="monthUsers"
               name="Month-wise"
-              stroke="#00a1ff"
+              stroke="var(--bp-blue)"
               strokeWidth={2.5}
               fill="url(#usersMonthFill)"
               activeDot={{ r: 4, strokeWidth: 0 }}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1050}
+              animationEasing="ease-out"
             />
             <Line
               yAxisId="day"
@@ -800,6 +870,9 @@ function WeeklyUsersChart({ data }) {
               strokeDasharray="6 4"
               dot={false}
               activeDot={{ r: 3.5, strokeWidth: 0 }}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1200}
+              animationEasing="ease-out"
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -816,11 +889,11 @@ function WeeklyUploadsChart({ data }) {
       action={
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium">
           <span className="flex items-center gap-1.5 text-bp-text-secondary">
-            <span className="h-2 w-2 rounded-full bg-[#8b5cf6]" />
+            <span className="h-2 w-2 rounded-full bg-[#ff704f]" />
             Month-wise
           </span>
           <span className="flex items-center gap-1.5 text-bp-text-secondary">
-            <span className="h-2 w-2 rounded-full bg-[#06b6d4]" />
+            <span className="h-2 w-2 rounded-full bg-[#ed3f59]" />
             Day-wise avg
           </span>
         </div>
@@ -834,8 +907,8 @@ function WeeklyUploadsChart({ data }) {
           >
             <defs>
               <linearGradient id="uploadsMonthFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8b5cf6" stopOpacity={1} />
-                <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.45} />
+                <stop offset="0%" stopColor="#ff704f" stopOpacity={0.9} />
+                <stop offset="100%" stopColor="#ff704f" stopOpacity={0.3} />
               </linearGradient>
             </defs>
             <CartesianGrid
@@ -890,17 +963,23 @@ function WeeklyUploadsChart({ data }) {
               fill="url(#uploadsMonthFill)"
               radius={[5, 5, 0, 0]}
               maxBarSize={34}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={900}
+              animationEasing="ease-out"
             />
             <Line
               yAxisId="day"
               type="monotone"
               dataKey="dayUploads"
               name="Day-wise"
-              stroke="#06b6d4"
+              stroke="#ed3f59"
               strokeWidth={2}
               strokeDasharray="6 4"
               dot={false}
               activeDot={{ r: 3.5, strokeWidth: 0 }}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1150}
+              animationEasing="ease-out"
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -992,6 +1071,9 @@ function WeeklyCopyrightChart({ data }) {
               strokeWidth={2.5}
               fill="url(#copyrightMonthFill)"
               activeDot={{ r: 4, strokeWidth: 0 }}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={950}
+              animationEasing="ease-out"
             />
             <Line
               yAxisId="day"
@@ -1003,6 +1085,9 @@ function WeeklyCopyrightChart({ data }) {
               strokeDasharray="6 4"
               dot={false}
               activeDot={{ r: 3.5, strokeWidth: 0 }}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1150}
+              animationEasing="ease-out"
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -1019,7 +1104,7 @@ function WeeklyAdsChart({ data }) {
       action={
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium">
           <span className="flex items-center gap-1.5 text-bp-text-secondary">
-            <span className="h-2 w-2 rounded-full bg-[#38bdf8]" />
+            <span className="h-2 w-2 rounded-full bg-[#ff704f]" />
             Impressions
           </span>
           <span className="flex items-center gap-1.5 text-bp-text-secondary">
@@ -1089,9 +1174,12 @@ function WeeklyAdsChart({ data }) {
               yAxisId="month"
               dataKey="impressions"
               name="Impressions"
-              fill="#38bdf8"
+              fill="#ff704f"
               radius={[4, 4, 0, 0]}
               maxBarSize={18}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={850}
+              animationEasing="ease-out"
             />
             <Bar
               yAxisId="month"
@@ -1100,6 +1188,9 @@ function WeeklyAdsChart({ data }) {
               fill="#10b981"
               radius={[4, 4, 0, 0]}
               maxBarSize={18}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1000}
+              animationEasing="ease-out"
             />
             <Line
               yAxisId="day"
@@ -1111,6 +1202,9 @@ function WeeklyAdsChart({ data }) {
               strokeDasharray="6 4"
               dot={false}
               activeDot={{ r: 3.5, strokeWidth: 0 }}
+              isAnimationActive={chartAnimationsEnabled}
+              animationDuration={1250}
+              animationEasing="ease-out"
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -1123,7 +1217,7 @@ function TodaySnapshot({ snapshot }) {
   const items = [
     {
       label: "New users",
-      value: snapshot.newUsers,
+      value: snapshot.newUsers ?? 0,
       detail: "Joined today",
       icon: UserPlus,
       color: "text-blue-500",
@@ -1132,7 +1226,7 @@ function TodaySnapshot({ snapshot }) {
     },
     {
       label: "Videos uploaded",
-      value: snapshot.videosUploaded,
+      value: snapshot.videosUploaded ?? 0,
       detail: "Uploaded today",
       icon: Upload,
       color: "text-amber-500",
@@ -1141,7 +1235,7 @@ function TodaySnapshot({ snapshot }) {
     },
     {
       label: "Total views",
-      value: snapshot.totalViews,
+      value: snapshot.totalViews ?? 0,
       detail: "Across all videos",
       icon: Eye,
       color: "text-emerald-500",
@@ -1150,13 +1244,13 @@ function TodaySnapshot({ snapshot }) {
     },
     {
       label: "Watch time",
-      value: `${formatCount(snapshot.watchTime)}h`,
+      value: snapshot.watchTime ?? 0,
       detail: "Hours in the last 30 days",
       icon: Play,
       color: "text-violet-500",
       bg: "bg-violet-500/10",
       accent: "bg-violet-500",
-      raw: true,
+      suffix: "h",
     },
   ];
 
@@ -1167,7 +1261,7 @@ function TodaySnapshot({ snapshot }) {
       art={SNAPSHOT_ART}
     >
       <div className="grid grid-cols-2 gap-3">
-        {items.map(({ label, value, detail, icon, color, bg, raw, accent }) => {
+        {items.map(({ label, value, detail, icon, color, bg, suffix, accent }) => {
           const SnapshotIcon = icon;
           return (
             <div
@@ -1180,7 +1274,7 @@ function TodaySnapshot({ snapshot }) {
                 <SnapshotIcon className="h-[17px] w-[17px]" strokeWidth={2} />
               </span>
               <p className="mt-3 font-display text-xl font-bold leading-none tracking-tight text-bp-text">
-                {raw ? value : formatCount(value)}
+                <CountUp value={value} suffix={suffix} />
               </p>
               <p className="mt-1.5 truncate text-xs font-semibold text-bp-text-secondary">
                 {label}
@@ -1216,8 +1310,8 @@ function ContentMix({ longVideos, shorts }) {
       value: longCount,
       count: longCount,
       share: longShare,
-      gradient: "linear-gradient(135deg, #00a1ff, #22d3ee)",
-      badge: "bg-blue-500/10 text-blue-600 dark:text-sky-300",
+      gradient: "linear-gradient(135deg, #ff704f, #ed3f59)",
+      badge: "bg-bp-primary-soft text-bp-blue",
     },
     {
       name: "Shorts",
@@ -1247,7 +1341,7 @@ function ContentMix({ longVideos, shorts }) {
               style={{
                 background: active
                   ? active.gradient
-                  : "radial-gradient(circle, rgba(0,161,255,0.35), rgba(168,85,247,0.25))",
+                  : "radial-gradient(circle, rgba(237,63,89,0.28), rgba(255,125,145,0.2))",
                 opacity: 0.5,
                 transition: "background 400ms ease",
               }}
@@ -1257,8 +1351,8 @@ function ContentMix({ longVideos, shorts }) {
               <PieChart>
                 <defs>
                   <linearGradient id="mixLongGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#00a1ff" />
-                    <stop offset="100%" stopColor="#22d3ee" />
+                    <stop offset="0%" stopColor="#ff704f" />
+                    <stop offset="100%" stopColor="#ed3f59" />
                   </linearGradient>
                   <linearGradient id="mixShortsGrad" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stopColor="#a855f7" />
@@ -1292,6 +1386,9 @@ function ContentMix({ longVideos, shorts }) {
                   activeIndex={activeIndex}
                   onMouseEnter={(_, index) => setActiveIndex(index)}
                   onMouseLeave={() => setActiveIndex(-1)}
+                  isAnimationActive={chartAnimationsEnabled}
+                  animationDuration={1050}
+                  animationEasing="ease-out"
                 >
                   <Cell
                     fill="url(#mixLongGrad)"
@@ -1320,7 +1417,7 @@ function ContentMix({ longVideos, shorts }) {
             {/* center readout — morphs to the hovered slice */}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
               <p className="font-display text-[28px] font-bold leading-none tracking-tight text-bp-text">
-                {formatCount(active ? active.count : total)}
+                <CountUp value={active ? active.count : total} />
               </p>
               <p className="mt-1.5 text-[11px] font-medium text-bp-text-muted">
                 {active ? active.name : "Total published"}
@@ -1766,13 +1863,13 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="space-y-5 pb-6 animate-fade-in sm:space-y-6">
+    <div className="dashboard-page space-y-5 pb-6 sm:space-y-6">
       <div className="grid grid-cols-1 items-stretch gap-4 lg:mt-4 xl:grid-cols-2">
         <WelcomeBanner
           name={getAdminDisplayName()}
           stats={[
-            { value: formatCount(stats.totalUsers), label: "Total Users" },
-            { value: `${activeRate}%`, label: "Active Rate" },
+            { value: stats.totalUsers, label: "Total Users" },
+            { value: activeRate, suffix: "%", label: "Active Rate" },
           ]}
           updated={lastUpdated}
           refreshing={loading || workload.loading}
@@ -1794,7 +1891,8 @@ export default function Dashboard() {
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-bp-blue" />
-            <h2 className="text-sm font-semibold text-bp-text">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-bp-text">
+              <span className="dashboard-panel-mark" aria-hidden="true" />
               Key performance indicators
             </h2>
           </div>
@@ -1802,7 +1900,7 @@ export default function Dashboard() {
           {workload.loading ? "Updating..." : "Current totals"}
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="dashboard-metric-grid grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {metrics.map((metric) => (
           <MetricCard key={metric.title} {...metric} />
         ))}
@@ -1828,7 +1926,8 @@ export default function Dashboard() {
       <section aria-label="Recent platform activity">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-bp-text">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-bp-text">
+              <span className="dashboard-panel-mark" aria-hidden="true" />
               Recent platform activity
             </h2>
             <p className="mt-1 text-xs text-bp-text-muted">

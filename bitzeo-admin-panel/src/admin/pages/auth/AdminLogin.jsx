@@ -90,13 +90,13 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#080B14] px-4 py-10">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#100c10] px-4 py-10">
 
       {/* Background ambience */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-[#E6C45A]/10 blur-[130px]" />
-        <div className="absolute -bottom-40 -right-40 h-[500px] w-[500px] rounded-full bg-[#4598F2]/10 blur-[130px]" />
-        <div className="absolute top-[35%] right-[15%] h-72 w-72 rounded-full bg-[#F16D60]/5 blur-[120px]" />
+        <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-[#ff704f]/15 blur-[130px]" />
+        <div className="absolute -bottom-40 -right-40 h-[500px] w-[500px] rounded-full bg-[#ed3158]/14 blur-[130px]" />
+        <div className="absolute top-[35%] right-[15%] h-72 w-72 rounded-full bg-[#ff8c78]/8 blur-[120px]" />
 
         {/* Grid pattern */}
         <div
@@ -115,12 +115,12 @@ export default function AdminLogin() {
         {/* Top branding */}
         <div className="mb-7 flex flex-col items-center text-center">
           <div className="relative mb-5">
-            <div className="absolute inset-0 rounded-[24px] bg-[#E7C766]/20 blur-2xl" />
+            <div className="absolute inset-0 rounded-[24px] bg-[#ff6470]/20 blur-2xl" />
 
             <img
               src="/VidBuxApp-logo.png"
               alt="VidBuxApp"
-              className="relative h-[76px] w-[76px] rounded-[22px] border border-white/10 bg-[#131A28] p-2.5 object-contain shadow-[0_0_35px_rgba(231,199,102,0.13)]"
+              className="relative h-[76px] w-[76px] rounded-[22px] border border-white/10 bg-[#21191e] p-2.5 object-contain shadow-[0_0_35px_rgba(255,100,112,0.16)]"
             />
           </div>
 
@@ -128,7 +128,7 @@ export default function AdminLogin() {
             className="text-[32px] font-black tracking-tight"
             style={{
               background:
-                "linear-gradient(115deg, #F8E7B3 0%, #E7C766 25%, #EF6B5E 50%, #EA8A7E 65%, #56A1E8 85%, #7FBCF2 100%)",
+                "linear-gradient(115deg, #ff8057 0%, #ff5b4e 42%, #ed3158 78%, #ff98a8 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
@@ -142,20 +142,20 @@ export default function AdminLogin() {
         </div>
 
         {/* Main card */}
-        <div className="rounded-[26px] border border-white/[0.09] bg-[#111724]/90 p-6 shadow-[0_25px_100px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:p-8">
+        <div className="rounded-[26px] border border-white/[0.09] bg-[#1d171c]/90 p-6 shadow-[0_25px_100px_rgba(0,0,0,0.45)] backdrop-blur-2xl sm:p-8">
 
           {/* Card heading */}
           <div className="mb-7">
             <div className="mb-3 flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7C766]/20 bg-[#E7C766]/10">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#ff704f]/25 bg-[#ff704f]/10">
                 {requiresOtp ? (
-                  <ShieldCheck size={18} className="text-[#E7C766]" />
+                  <ShieldCheck size={18} className="text-[#ff8064]" />
                 ) : (
-                  <Sparkles size={17} className="text-[#E7C766]" />
+                  <Sparkles size={17} className="text-[#ff8064]" />
                 )}
               </div>
 
-              <span className="text-xs font-semibold uppercase tracking-[2px] text-[#E7C766]">
+              <span className="text-xs font-semibold uppercase tracking-[2px] text-[#ff8064]">
                 {requiresOtp ? "Security verification" : "Admin Portal"}
               </span>
             </div>
@@ -186,7 +186,7 @@ export default function AdminLogin() {
               <div className="group relative">
                 <Mail
                   size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 transition group-focus-within:text-[#E7C766]"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 transition group-focus-within:text-[#ff8064]"
                 />
 
                 <input
@@ -197,7 +197,7 @@ export default function AdminLogin() {
                   required
                   disabled={requiresOtp}
                   placeholder="admin@example.com"
-                  className="w-full rounded-xl border border-white/[0.08] bg-[#0B101A] py-3.5 pl-12 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-600 hover:border-white/[0.15] focus:border-[#DDBE68]/60 focus:ring-4 focus:ring-[#DDBE68]/[0.07] disabled:opacity-60"
+                  className="w-full rounded-xl border border-white/[0.08] bg-[#130f13] py-3.5 pl-12 pr-4 text-sm text-white outline-none transition-all placeholder:text-gray-600 hover:border-white/[0.15] focus:border-[#ff6470]/70 focus:ring-4 focus:ring-[#ff6470]/[0.12] disabled:opacity-60"
                 />
               </div>
             </div>
@@ -215,7 +215,7 @@ export default function AdminLogin() {
                 <div className="group relative">
                   <Lock
                     size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 transition group-focus-within:text-[#E7C766]"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 transition group-focus-within:text-[#ff8064]"
                   />
 
                   <input
@@ -225,7 +225,7 @@ export default function AdminLogin() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Enter your password"
-                    className="w-full rounded-xl border border-white/[0.08] bg-[#0B101A] py-3.5 pl-12 pr-12 text-sm text-white outline-none transition-all placeholder:text-gray-600 hover:border-white/[0.15] focus:border-[#DDBE68]/60 focus:ring-4 focus:ring-[#DDBE68]/[0.07]"
+                    className="w-full rounded-xl border border-white/[0.08] bg-[#130f13] py-3.5 pl-12 pr-12 text-sm text-white outline-none transition-all placeholder:text-gray-600 hover:border-white/[0.15] focus:border-[#ff6470]/70 focus:ring-4 focus:ring-[#ff6470]/[0.12]"
                   />
 
                   <button
@@ -261,7 +261,7 @@ export default function AdminLogin() {
                   }
                   required
                   placeholder="000000"
-                  className="w-full rounded-xl border border-white/[0.08] bg-[#0B101A] px-4 py-4 text-center text-xl font-bold tracking-[10px] text-[#E7C766] outline-none transition placeholder:text-gray-700 focus:border-[#DDBE68]/60 focus:ring-4 focus:ring-[#DDBE68]/[0.07]"
+                  className="w-full rounded-xl border border-white/[0.08] bg-[#130f13] px-4 py-4 text-center text-xl font-bold tracking-[10px] text-[#ff8064] outline-none transition placeholder:text-gray-700 focus:border-[#ff6470]/70 focus:ring-4 focus:ring-[#ff6470]/[0.12]"
                 />
 
                 <p className="mt-2 text-xs text-gray-500">
@@ -275,7 +275,7 @@ export default function AdminLogin() {
               <div className="flex justify-end">
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-medium text-[#78B7F2] transition hover:text-[#A5D3FA]"
+                  className="text-xs font-medium text-[#ff9a9f] transition hover:text-[#ffc0c3]"
                 >
                   Forgot password?
                 </Link>
@@ -291,7 +291,7 @@ export default function AdminLogin() {
 
             {/* Submit button */}
             <div className="relative pt-1">
-              <div className="pointer-events-none absolute inset-x-8 bottom-0 h-8 rounded-full bg-[#DDBE68]/10 blur-xl" />
+              <div className="pointer-events-none absolute inset-x-8 bottom-0 h-8 rounded-full bg-[#ff6470]/15 blur-xl" />
 
               <div className="relative">
                 <RocketButton loading={isLoading}>
@@ -324,7 +324,7 @@ export default function AdminLogin() {
               New admin?{" "}
               <Link
                 to="/register"
-                className="font-semibold text-[#E7C766] transition hover:text-[#F5DE97]"
+                className="font-semibold text-[#ff8064] transition hover:text-[#ffaaa0]"
               >
                 Create account
               </Link>
@@ -334,7 +334,7 @@ export default function AdminLogin() {
               Employee access?{" "}
               <Link
                 to="/employee-login"
-                className="font-semibold text-[#78B7F2] transition hover:text-[#A5D3FA]"
+                className="font-semibold text-[#ff9a9f] transition hover:text-[#ffc0c3]"
               >
                 Staff Portal →
               </Link>
